@@ -82,7 +82,7 @@ def _version_list_callback(
 
 @pulp_group()
 def export() -> None:
-    pass
+    """Manage exports created by Pulp exporters (see also 'pulp exporter')."""
 
 
 @export.group()
@@ -124,13 +124,34 @@ def list(
     pulp_ctx.output_result(result)
 
 
-@pulp.command()
-@click.option("--exporter", required=True)
-@click.option("--full", type=bool, default=True)
-@click.option("--chunk-size", type=str, help=_("Examples: 512MB, 1GB"))
-@click.option("--versions", type=tuple([str, int]), multiple=True, callback=_version_list_callback)
+@pulp.command(help=_("Run an export with the given exporter."))
+@click.option("--exporter", required=True, help=_("Name of the PulpExporter to run"))
 @click.option(
-    "--start-versions", type=tuple([str, int]), multiple=True, callback=_version_list_callback
+    "--full",
+    type=bool,
+    default=True,
+    help=_("Create a full export (true) or an incremental one (false) [default: true]"),
+)
+@click.option("--chunk-size", type=str, help=_("Split the export into chunks. Examples: 512MB, 1GB"))
+@click.option(
+    "--versions",
+    type=tuple([str, int]),
+    multiple=True,
+    callback=_version_list_callback,
+    help=_(
+        "Repository version to export as '<plugin>:<resource_type>:<name> <number>'"
+        " or '<repository_href> <number>'. Can be called multiple times."
+    ),
+)
+@click.option(
+    "--start-versions",
+    type=tuple([str, int]),
+    multiple=True,
+    callback=_version_list_callback,
+    help=_(
+        "Repository version to start an incremental export from, in the same form as"
+        " --versions. Can be called multiple times."
+    ),
 )
 @pass_export_context
 @pass_pulp_context
