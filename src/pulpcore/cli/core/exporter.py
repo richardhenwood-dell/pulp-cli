@@ -39,7 +39,7 @@ multi_repository_option = resource_option(
 
 @pulp_group()
 def exporter() -> None:
-    pass
+    """Manage PulpExporters, which define where and what to export (see also 'pulp export')."""
 
 
 @exporter.group()
@@ -49,7 +49,7 @@ def pulp(ctx: click.Context, pulp_ctx: PulpCLIContext, /) -> None:
     ctx.obj = PulpExporterContext(pulp_ctx)
 
 
-filter_options = [click.option("--name")]
+filter_options = [click.option("--name", help=_("Filter exporters by name"))]
 lookup_options = [name_option, href_option]
 
 pulp.add_command(list_command(decorators=filter_options))
@@ -57,11 +57,17 @@ pulp.add_command(show_command(decorators=lookup_options))
 pulp.add_command(destroy_command(decorators=lookup_options))
 
 
-@pulp.command()
-@click.option("--name", required=True)
-@click.option("--path", required=True)
+@pulp.command(help=_("Create an exporter."))
+@click.option("--name", required=True, help=_("Name of the new exporter"))
+@click.option(
+    "--path",
+    required=True,
+    help=_("Filesystem path on the server to write exports to (see ALLOWED_EXPORT_PATHS)"),
+)
 @multi_repository_option
-@click.option("--repository-href", multiple=True)
+@click.option(
+    "--repository-href", multiple=True, help=_("HREF of a repository to export. Repeatable.")
+)
 @pass_exporter_context
 @pass_pulp_context
 def create(
@@ -84,12 +90,14 @@ def create(
     pulp_ctx.output_result(result)
 
 
-@pulp.command()
+@pulp.command(help=_("Update an exporter. Given repositories replace the existing ones."))
 @name_option
 @href_option
-@click.option("--path")
+@click.option("--path", help=_("Filesystem path on the server to write exports to"))
 @multi_repository_option
-@click.option("--repository-href", multiple=True)  # This should be deprecated
+@click.option(
+    "--repository-href", multiple=True, help=_("HREF of a repository to export. Repeatable.")
+)  # This should be deprecated
 @pass_exporter_context
 @pass_pulp_context
 def update(
